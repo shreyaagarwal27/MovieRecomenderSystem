@@ -3,10 +3,31 @@ import pickle
 import pandas as pd
 import requests
 
+
 def fetch_poster(movie_id):
-    response=requests.get('https://api.themoviedb.org/3/movie/{}?api_key=2d3350fbda81f29185b52ab0d0653dc0&language=en-US'.format(movie_id))
-    data=response.json()
-    return "https://image.tmdb.org/t/p/w500/" + data['poster_path']
+    url = f"https://api.themoviedb.org/3/movie/{movie_id}"
+
+    params = {
+        "api_key": "2d3350fbda81f29185b52ab0d0653dc0",
+        "language": "en-US"
+    }
+
+    try:
+        response = requests.get(url, params=params, timeout=15)
+        response.raise_for_status()
+
+        data = response.json()
+        poster_path = data.get('poster_path')
+
+        if poster_path:
+            return "https://image.tmdb.org/t/p/w500/" + poster_path
+
+        return None
+
+    except requests.exceptions.RequestException as e:
+        print("TMDB API Error:", e)
+        return None
+
 def recommend(movie):
     movie_index = movies[movies['title'] == movie].index[0]
     distances = similarity[movie_index]
