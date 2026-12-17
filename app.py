@@ -3,6 +3,7 @@ import os
 import pickle
 import pandas as pd
 import requests
+from huggingface_hub import hf_hub_download
 
 
 def fetch_poster(movie_id):
@@ -47,7 +48,12 @@ def recommend(movie):
 movies_list=pickle.load(open('movie_list_dict.pkl','rb'))
 movies=pd.DataFrame(movies_list)
 
-similarity=pickle.load(open('similarity.pkl','rb'))
+similarity_path = hf_hub_download(
+    repo_id="Shreya005/Movie-Recommeder-System",
+    filename="similarity.pkl"
+)
+
+similarity = pickle.load(open(similarity_path, 'rb'))
 
 st.title('Movie Recommender System')
 selected_movie_name = st.selectbox(
