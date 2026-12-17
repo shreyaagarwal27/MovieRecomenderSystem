@@ -1,4 +1,5 @@
 import streamlit as st
+import os
 import pickle
 import pandas as pd
 import requests
@@ -8,7 +9,7 @@ def fetch_poster(movie_id):
     url = f"https://api.themoviedb.org/3/movie/{movie_id}"
 
     params = {
-        "api_key": "2d3350fbda81f29185b52ab0d0653dc0",
+        "api_key": os.getenv("TMDB_API_KEY"),
         "language": "en-US"
     }
 
