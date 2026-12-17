@@ -5,7 +5,7 @@ import pandas as pd
 import requests
 from huggingface_hub import hf_hub_download
 
-
+@st.cache_data(ttl=86400)
 def fetch_poster(movie_id):
     url = f"https://api.themoviedb.org/3/movie/{movie_id}"
 
@@ -45,15 +45,22 @@ def recommend(movie):
         recommended_movies_posters.append(fetch_poster(movie_id))
     return recommended_movies,recommended_movies_posters
 
-movies_list=pickle.load(open('movie_list_dict.pkl','rb'))
-movies=pd.DataFrame(movies_list)
 
-similarity_path = hf_hub_download(
-    repo_id="Shreya005/Movie-Recommeder-System",
-    filename="similarity.pkl"
-)
+@st.cache_data
+def load_movies():
+    return pickle.load(open('movie_list_dict.pkl', 'rb'))
 
-similarity = pickle.load(open(similarity_path, 'rb'))
+movies_list = load_movies()
+movies = pd.DataFrame(movies_list)
+@st.cache_resource
+def load_similarity():
+    similarity_path = hf_hub_download(
+        repo_id="Shreya005/Movie-Recommeder-System",
+        filename="similarity.pkl"
+    )
+    return pickle.load(open(similarity_path, 'rb'))
+
+similarity = load_similarity()
 
 st.title('Movie Recommender System')
 selected_movie_name = st.selectbox(
